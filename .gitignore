@@ -30,3 +30,6 @@ dist-ssr
 
 # Dependencies
 node_modules/
+
+# Backend environment variables
+backend/.env
