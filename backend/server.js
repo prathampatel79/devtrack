@@ -1,23 +1,40 @@
 import express from 'express';
 import 'dotenv/config';
-import pool from './db.js';
+import pool from './config/db.js';
+import session from 'express-session';
+import pgSession from 'connect-pg-simple';
+import cors from 'cors';
+import authRoutes from './routes/auth.js';
 
 const app = express();
+
+app.use(cors({
+    origin: 'http://localhost:5173',
+    credentials: true
+}));
+
 app.use(express.json());
 const PORT = process.env.PORT || 3000;//process.env.PORT reads the value from .env.
 
-app.get('/', (req, res) => {
-    res.send('Welcome to DevTrack API!');
-});
+const PgSession = pgSession(session);
 
-app.post('/test', (req, res) => {
-    console.log(req.body);
+app.use(session({
+    store: new PgSession({
+        pool: pool,
+        tableName: 'user_sessions',
+        createTableIfMissing: true
+    }),
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        secure: false,
+        maxAge: 1000 * 60 * 60
+    }
+}));
 
-    res.status(200).json({
-        message: 'Data received successfully',
-        receivedData: req.body
-    });
-});
+
 
 app.get('/health', async (req, res) => {
     try {
@@ -28,6 +45,10 @@ app.get('/health', async (req, res) => {
         res.status(500).json({ status: 'error', database: 'disconnected' });
     }
 });
+
+
+
+app.use('/api/auth', authRoutes);
 
 app.listen(PORT, () => {
     console.log(`server running on http://localhost:${PORT}`);

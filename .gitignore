@@ -31,5 +31,8 @@ dist-ssr
 # Dependencies
 node_modules/
 
+#Frontend environment variables
+frontend/.env
+
 # Backend environment variables
 backend/.env
