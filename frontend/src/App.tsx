@@ -1,74 +1,29 @@
-import React, { useState } from 'react';
-import { API_URL } from './config';
-
+import LoginPage from './pages/LoginPage';
+import DashboardPage from './pages/DashboardPage';
+import { Routes, Route, Navigate } from 'react-router';
+import RegisterPage from './pages/RegisterPage';
+import ProtectedRoute from './components/ProtectedRoute';
 
 function App() {
+    return (
+        <Routes>
+            <Route path="/" element={<Navigate to="/register" replace />} />
 
-  const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [message, setMessage] = useState("");
+            <Route path="/register" element={<RegisterPage />} />
 
-  async function handleRegister(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+            <Route path="/login" element={<LoginPage />} />
 
-    try {
-        const response = await fetch(`${API_URL}/api/auth/register`,{
-            method: 'POST',
-            headers: {
-            'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-            username,
-            email,
-            password
-            })
-        });
+            <Route
+                path="/dashboard"
+                element={
+                    <ProtectedRoute>
+                        <DashboardPage />
+                    </ProtectedRoute>
+                }
+            />
 
-        const data = await response.json();
-
-        setMessage(data.message);
-
-    } catch {
-        setMessage("Unable to connect to server");
-    }
-
-  }
-  
-  return (
-    <div>
-      <h1>DevTrack</h1>
-      <p>Your personal learning and project management platform.</p>
-
-      <form onSubmit={handleRegister}>
-        <h2>Create an account</h2><br></br>
-
-        Enter Username <input 
-        type='text'
-        value={username}
-        onChange={(event) => setUsername(event.target.value)}
-        /><br></br>
-
-        Enter Email <input 
-        type='email'
-        value={email}
-        onChange={(event) => setEmail(event.target.value)}
-        /><br></br>
-
-        Enter Password <input 
-        type='password'
-        value={password}
-        onChange={(event) => setPassword(event.target.value)}
-        /><br></br>
-
-        <button>Register</button>
-
-        <p>{message}</p>
-
-      </form>
-
-    </div>
-  )
+        </Routes>
+    );
 }
 
-export default App
+export default App;
