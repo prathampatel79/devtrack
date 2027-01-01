@@ -36,3 +36,7 @@ frontend/.env
 
 # Backend environment variables
 backend/.env
+
+# Test session cookies
+cookies.txt
+backend/cookies.txt
